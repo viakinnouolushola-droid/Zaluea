@@ -1,48 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0 shrink-to-fit=no">
-    <link rel="icon" type="image/x-icon" href="./Site/images/logo.png">
-    <link rel="stylesheet" href="index.css">
-    <title>Zaluea | Home</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06100c"><meta name="description" content="Unkown — browse, play, discover.">
+<link rel="icon" href="images/logo.png"><link rel="stylesheet" href="index.css">
+<title>Unkown</title>
 </head>
 <body>
-    <div class="bar">
-        <div class="main_title"><a href="/">andyum</a></div>
-        <div class="button games"><a href="games.html">Games</a></div>
-        <div class="button ytlink" onclick="quickLink('hvtrs8%2F-wuw%2Cymuvu%60e%2Ccmm-')">YouTube</div>
-        <div class="button tabconfig" onclick="settings()">Tab Config</div>
-        <div class="button updates_btn" onclick="updates()">Updates</div>
-        <div class="settings" id="settings">
-
-            <div class="settingsstuff title_main">Settings</div>
-            <center>
-                <input class="setTitle" placeholder="Title" onkeyup="titleSet(this.value)">
-                <input class="setIco" placeholder="Icon" onkeyup="iconSet(this.value)">
-                <div class="resetButton" onclick="reset()">Reset</div>
-            </center>
-        </div>
-        <div class="updates" id="updates">
-            <div class="updatetitle title_updates">Updates</div>
-            <center>
-                <div class="updatespage" id="updatespage"></div>
-            </center>
-        </div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="topbar">
+  <div class="browser-controls">
+    <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar" title="Toggle sidebar"><svg><use href="#i-panel"/></svg></button>
+    <button class="icon-btn" id="backBtn" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+    <button class="icon-btn" id="forwardBtn" aria-label="Forward"><svg><use href="#i-forward"/></svg></button>
+    <button class="icon-btn" id="reloadBtn" aria-label="Reload"><svg><use href="#i-refresh"/></svg></button>
+  </div>
+  <form class="address" id="addressForm"><svg><use href="#i-home"/></svg><input id="addressInput" aria-label="Address" value="unkown://home" autocomplete="off"><button type="submit" aria-label="Go"><svg><use href="#i-arrow"/></svg></button></form>
+  <div class="toolbar-actions">
+    <button class="icon-btn" id="bookmarkBtn" aria-label="Bookmark" title="Bookmark"><svg><use href="#i-star"/></svg></button>
+    <button class="icon-btn" id="appsBtn" aria-label="Apps" title="Apps"><svg><use href="#i-grid"/></svg></button>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu"><svg><use href="#i-menu"/></svg></button>
+    <button class="signin" id="signinBtn"><svg><use href="#i-user"/></svg> Sign in</button>
+  </div>
+</header>
+<aside class="sidebar" id="sidebar">
+  <div class="tab-list"><button class="new-tab" id="newTab"><svg><use href="#i-plus"/></svg> New Tab</button><button class="tab active" data-page="home"><svg><use href="#i-home"/></svg><span>Home</span><span class="tab-close">×</span></button></div>
+  <div class="side-nav">
+    <button data-page="ai"><svg><use href="#i-bot"/></svg>Unkown AI</button>
+    <button data-page="chat"><svg><use href="#i-chat"/></svg>Chat</button>
+    <button data-page="music"><svg><use href="#i-music"/></svg>Music</button>
+    <button data-page="games"><svg><use href="#i-game"/></svg>Games</button>
+    <button data-page="playables"><svg><use href="#i-joystick"/></svg>Playables</button>
+    <button data-page="marketplace"><svg><use href="#i-bag"/></svg>Marketplace</button>
+    <button data-page="settings"><svg><use href="#i-settings"/></svg>Settings</button>
+  </div>
+  <div class="sidebar-brand"><span class="brand-mark">?</span><span>unkown</span></div>
+</aside>
+<main class="main" id="main">
+  <section class="page home-page active" id="page-home">
+    <div class="home-center">
+      <div class="wordmark">unkown</div>
+      <form class="home-search" id="searchForm"><svg><use href="#i-search"/></svg><input id="searchInput" placeholder="Search" aria-label="Search the web" autocomplete="off"><button aria-label="Search"><svg><use href="#i-arrow"/></svg></button></form>
+      <div class="shortcut-dock">
+        <a class="shortcut brand-youtube" href="https://www.youtube.com" target="_blank" rel="noopener" title="YouTube"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg></a>
+        <a class="shortcut brand-tiktok" href="https://www.tiktok.com" target="_blank" rel="noopener" title="TikTok"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.6 6.2a5.8 5.8 0 0 1-3.5-4.8V1h-4.2v15.1a3.1 3.1 0 1 1-3.1-3.1c.4 0 .8.1 1.1.2V9a7.3 7.3 0 1 0 6.2 7.2V8.5a9.9 9.9 0 0 0 5.7 1.8V6.1c-.8 0-1.5 0-2.2.1Z"/></svg></a>
+        <a class="shortcut brand-discord" href="https://discord.com" target="_blank" rel="noopener" title="Discord"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.7 5.1A18 18 0 0 0 15.2 3l-.6 1.2a16.7 16.7 0 0 0-5.2 0L8.8 3a18 18 0 0 0-4.5 2.1C1.5 9.3.7 13.4 1.1 17.4a18 18 0 0 0 5.5 2.8l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a12.8 12.8 0 0 0 11.2 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.7-.8-8.8-3.2-12.3ZM8.8 14.9c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></a>
+        <a class="shortcut brand-x" href="https://x.com" target="_blank" rel="noopener" title="X"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z"/></svg></a>
+        <a class="shortcut brand-google" href="https://google.com" target="_blank" rel="noopener" title="Google"><span>G</span></a>
+        <a class="shortcut brand-nvidia" href="https://www.nvidia.com" target="_blank" rel="noopener" title="NVIDIA"><span>N</span></a>
+        <span class="dock-divider"></span>
+        <button class="shortcut" data-page="games" title="Games"><svg><use href="#i-game"/></svg></button>
+        <button class="shortcut" data-page="ai" title="AI"><svg><use href="#i-bot"/></svg></button>
+        <button class="shortcut" data-page="music" title="Music"><svg><use href="#i-music"/></svg></button>
+        <button class="shortcut" data-page="chat" title="Chat"><svg><use href="#i-chat"/></svg></button>
+        <span class="dock-divider"></span>
+        <button class="shortcut" id="customizeBtn" title="Customize"><svg><use href="#i-pencil"/></svg></button>
+      </div>
+      <p class="home-hint">A little space to browse, play, and discover.</p>
     </div>
-    <div class="title">Ultraviolet</div>
-    <a href="#" target="_parent">Opens the linked document in the parent frame</a>
-    <center>
-        <form>
-            <input placeholder="Type or search a URL">
-            <div class="links">
-        </form>
-    </center>
-    <script src="uv/uv.bundle.js"></script>
-    <script src="uv/uv.config.js"></script>
-    <script src="index.js"></script>
-    <script src="updates.js"></script>
-    <script src="site.js"></script>
-</body>
-</html>
+  </section>
+  <section class="page content-page" id="page-games"><div class="page-heading"><div><span class="eyebrow">PLAY SOMETHING</span><h1>Games</h1><p>Your games, all in one place.</p></div><input class="filter-input" id="gameSearch" placeholder="Search games…"></div><div class="chips"><button class="chip active" data-filter="all">All games</button><button class="chip" data-filter="arcade">Arcade</button><button class="chip" data-filter="favorites">Favorites</button></div><div class="game-grid" id="gameGrid"></div><div class="game-stage" id="gameStage"><div class="stage-head"><strong id="stageTitle">Game</strong><div><button class="small-btn" id="fullscreenGame">Fullscreen</button><button class="small-btn" id="closeGame">Close</button></div></div><iframe id="gameFrame" title="Game" allow="fullscreen; autoplay" src="about:blank"></iframe></div></section>
+  <section class="page content-page" id="page-playables"><div class="page-heading"><div><span class="eyebrow">QUICK EXPERIENCES</span><h1>Playables</h1><p>Small games and interactive experiences.</p></div></div><div class="feature-grid"><article class="feature-card"><div class="feature-icon"><svg><use href="#i-game"/></svg></div><h3>Flappy Bird</h3><p>A quick arcade run. Beat your best score.</p><button class="primary-btn" data-launch="flappy">Play now</button></article><article class="feature-card"><div class="feature-icon"><svg><use href="#i-grid"/></svg></div><h3>More experiences</h3><p>Your next favorite quick game will live here.</p><span class="muted-tag">More coming soon</span></article></div></section>
+  <section class="page content-page" id="page-ai"><div class="ai-shell"><div class="ai-top"><div class="ai-avatar"><svg><use href="#i-bot"/></svg></div><div><span class="eyebrow">YOUR BUILT-IN ASSISTANT</span><h1>Unkown AI</h1><p>Ask anything. Get help, ideas, explanations, and more.</p></div><button class="small-btn" id="clearChat">New chat</button></div><div class="ai-messages" id="aiMessages"><div class="welcome-card"><div class="welcome-mark">?</div><h2>What can I help with?</h2><p>I'm Unkown AI. Ask a question or choose a prompt to get started.</p><div class="prompt-row"><button class="prompt" data-prompt="Give me some fun game recommendations.">Recommend games</button><button class="prompt" data-prompt="Help me plan a productive afternoon.">Plan my day</button><button class="prompt" data-prompt="Explain how web browsers work in simple terms.">Explain something</button></div></div></div><form class="ai-compose" id="aiForm"><textarea id="aiInput" rows="1" placeholder="Message Unkown AI…" aria-label="Message Unkown AI"></textarea><button type="submit" aria-label="Send message"><svg><use href="#i-arrow"/></svg></button></form><div class="ai-disclaimer" id="aiStatus">AI can make mistakes. Don't share passwords or private information.</div></div></section>
+  <section class="page content-page" id="page-chat"><div class="page-heading"><div><span class="eyebrow">YOUR SPACE</span><h1>Chat</h1><p>A simple local chat space for notes and drafts.</p></div></div><div class="chat-panel"><div class="chat-notice">This is a private chat scratchpad stored in this browser. It is not a public messaging service.</div><div id="localMessages" class="local-messages"></div><form id="localChatForm" class="local-compose"><input id="localChatInput" placeholder="Write a message or note…" aria-label="Write a message"><button class="primary-btn">Add</button></form></div></section>
+  <section class="page content-page" id="page-music"><div class="page-heading"><div><span class="eyebrow">LISTEN</span><h1>Music</h1><p>Open your favorite music services.</p></div></div><div class="feature-grid"><a class="feature-card service-card" href="https://music.youtube.com" target="_blank" rel="noopener"><div class="service-logo red">▶</div><h3>YouTube Music</h3><p>Explore mixes, albums, and playlists.</p><span class="card-link">Open service ↗</span></a><a class="feature-card service-card" href="https://open.spotify.com" target="_blank" rel="noopener"><div class="service-logo green">◉</div><h3>Spotify</h3><p>Listen to music and discover new artists.</p><span class="card-link">Open service ↗</span></a><a class="feature-card service-card" href="https://soundcloud.com" target="_blank" rel="noopener"><div class="service-logo orange">☁</div><h3>SoundCloud</h3><p>Find tracks from artists and creators.</p><span class="card-link">Open service ↗</span></a></div></section>
+  <section class="page content-page" id="page-marketplace"><div class="page-heading"><div><span class="eyebrow">DISCOVER</span><h1>Marketplace</h1><p>A home for community-made themes, tools, and game add-ons.</p></div></div><div class="market-empty"><div class="feature-icon"><svg><use href="#i-bag"/></svg></div><h2>The marketplace is getting set up.</h2><p>Collections and creator listings will appear here when they're ready.</p><span class="muted-tag">Coming soon</span></div></section>
+  <section class="page content-page" id="page-settings"><div class="page-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h1>Settings</h1><p>Customize your Unkown experience.</p></div></div><div class="settings-list"><label class="setting-row"><span><strong>Display name</strong><small>Shown in your browser interface.</small></span><input id="displayName" placeholder="Unkown user"></label><label class="setting-row"><span><strong>Reduce motion</strong><small>Turn off moving background effects.</small></span><input type="checkbox" id="reduceMotion"></label><label class="setting-row"><span><strong>Open links in new tabs</strong><small>Keep Unkown open while browsing.</small></span><input type="checkbox" id="newTabLinks" checked></label><div class="setting-row"><span><strong>AI connection</strong><small id="aiConnection">Checking secure AI backend…</small></span><button class="small-btn" id="checkAI">Check connection</button></div></div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M6 8l-2 2 2 2"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h12"/></symbol><symbol id="i-forward" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6m6 6H3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.5 19c.8-3 2.7-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M8 16h8"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2V11.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M6 10h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1l-3-2H9l-3 2a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 10Z"/><path d="M7 13v4m-2-2h4m7-1h.01M18 16h.01"/></symbol><symbol id="i-joystick" viewBox="0 0 24 24"><path d="M12 14V6m-3 0h6M5 14h14l2 5H3z"/><circle cx="12" cy="4" r="2"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2-2 2-2-1.2-.2-.1-1.4.6-.5 2.3h-2.8l-.5-2.3-1.4-.6-2.1 1.2-2-2 1.2-2.1-.6-1.4L2 13v-2.8l2.3-.5.6-1.4-1.2-2.1 2-2 2.1 1.2 1.4-.6L9.7 2.5h2.8l.5 2.3 1.4.6 2.1-1.2 2 2-1.2 2.1.6 1.4 2.3.5V13l-2.3.5z"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.8L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+</svg>
+<script src="uv/uv.bundle.js"></script><script src="uv/uv.config.js"></script><script src="index.js"></script>
+</body></html>

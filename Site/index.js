@@ -1,25 +1,33 @@
-const form = document.querySelector('form');
-const input = document.querySelector('input');
-
-form.addEventListener('submit', async event => {
-    event.preventDefault();
-    window.navigator.serviceWorker.register('./sw.js', {
-        scope: __uv$config.prefix
-    }).then(() => {
-        let url = input.value.trim();
-        if (!isUrl(url)) url = 'https://www.google.com/search?q=' + url;
-        else if (!(url.startsWith('https://') || url.startsWith('http://'))) url = 'http://' + url;
-
-
-        window.location.href = __uv$config.prefix + __uv$config.encodeUrl(url);
-    });
-});
-
-function isUrl(val = ''){
-    if (/^http(s?):\/\//.test(val) || val.includes('.') && val.substr(0, 1) !== ' ') return true;
-    return false;
-};
-
-function quickLink(url1) {
-    window.location.href = __uv$config.prefix + url1;
-}
+(() => {
+const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
+const pages=["home","ai","chat","music","games","playables","marketplace","settings"];
+const toast=(msg)=>{const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2400)};
+function navigate(page){if(!pages.includes(page))page="home";$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));$$("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===page));const tab=$(".tab");tab.classList.toggle("active",page==="home");$("#addressInput").value="unkown://"+page;history.pushState({page},"","#"+page);if(page==="ai")$("#aiInput").focus({preventScroll:true});}
+$$("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+$("#newTab").addEventListener("click",()=>{navigate("home");$("#searchInput").focus()});
+$("#sidebarToggle").addEventListener("click",()=>{if(innerWidth<=640)$("#sidebar").classList.toggle("mobile-open");else document.body.classList.toggle("sidebar-hidden")});
+$("#backBtn").addEventListener("click",()=>history.back());$("#forwardBtn").addEventListener("click",()=>history.forward());$("#reloadBtn").addEventListener("click",()=>location.reload());
+window.addEventListener("popstate",()=>navigate(location.hash.slice(1)||"home"));
+$("#addressForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#addressInput").value.trim();if(!v)return;if(v.startsWith("unkown://")){navigate(v.slice(9));return;}openWeb(v)});
+function isUrl(v){return /^https?:\/\//i.test(v)||/^[\w-]+\.[a-z]{2,}/i.test(v)}
+function openWeb(v){let url=isUrl(v)?(v.match(/^https?:\/\//i)?v:"https://"+v):"https://www.google.com/search?q="+encodeURIComponent(v);if(!window.__uv$config){window.open(url,"_blank","noopener");return}navigator.serviceWorker.register("./sw.js",{scope:__uv$config.prefix}).then(()=>{location.href=__uv$config.prefix+__uv$config.encodeUrl(url)}).catch(()=>window.open(url,"_blank","noopener"))}
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();if($("#searchInput").value.trim())openWeb($("#searchInput").value.trim())});
+$("#bookmarkBtn").addEventListener("click",()=>{const b=JSON.parse(localStorage.getItem("unkownBookmarks")||"[]");const v=$("#addressInput").value;if(!b.includes(v))b.push(v);localStorage.setItem("unkownBookmarks",JSON.stringify(b));toast("Saved bookmark")});
+$("#appsBtn").addEventListener("click",()=>navigate("games"));$("#menuBtn").addEventListener("click",()=>navigate("settings"));$("#signinBtn").addEventListener("click",()=>toast("Account sign-in is not connected yet."));
+$("#customizeBtn").addEventListener("click",()=>navigate("settings"));
+const gameData=[{id:"flappy",name:"Flappy Bird",category:"arcade",path:"games/flappybird/index.html",emoji:"🐤",description:"Fly through the pipes and beat your score."}];
+let gameFilter="all",favorites=JSON.parse(localStorage.getItem("unkownFavorites")||"[]"),recent=JSON.parse(localStorage.getItem("unkownRecent")||"[]");
+function renderGames(){const q=($("#gameSearch").value||"").toLowerCase();const list=gameData.filter(g=>(gameFilter==="all"||gameFilter==="arcade"&&g.category==="arcade"||gameFilter==="favorites"&&favorites.includes(g.id))&&g.name.toLowerCase().includes(q));$("#gameGrid").innerHTML=list.length?list.map(g=>'<article class="game-card"><div class="game-cover">'+g.emoji+'</div><h3>'+g.name+'</h3><p>'+g.description+'</p><div class="game-actions"><button class="primary-btn" data-play="'+g.id+'">Play</button><button class="favorite '+(favorites.includes(g.id)?"on":"")+'" data-fav="'+g.id+'" aria-label="Favorite">'+(favorites.includes(g.id)?"★":"☆")+'</button></div></article>').join(""):'<div class="market-empty"><h2>No games found</h2><p>Try another search or choose a different category.</p></div>'}
+$("#gameSearch").addEventListener("input",renderGames);$$(".chip").forEach(c=>c.addEventListener("click",()=>{$$(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");gameFilter=c.dataset.filter;renderGames()}));
+$("#gameGrid").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem("unkownFavorites",JSON.stringify(favorites));renderGames();return}const p=e.target.closest("[data-play]");if(p)launchGame(p.dataset.play)});
+function launchGame(id){const g=gameData.find(x=>x.id===id);if(!g)return;$("#stageTitle").textContent=g.name;$("#gameFrame").src=g.path;$("#gameStage").classList.add("open");recent=[id,...recent.filter(x=>x!==id)].slice(0,8);localStorage.setItem("unkownRecent",JSON.stringify(recent));$("#gameStage").scrollIntoView({behavior:"smooth",block:"start"})}
+$("#closeGame").addEventListener("click",()=>{$("#gameFrame").src="about:blank";$("#gameStage").classList.remove("open")});$("#fullscreenGame").addEventListener("click",()=>$("#gameFrame").requestFullscreen?.());$$("[data-launch]").forEach(b=>b.addEventListener("click",()=>launchGame("flappy")));renderGames();
+let aiHistory=JSON.parse(sessionStorage.getItem("unkownAIHistory")||"[]");function addMessage(role,text,error=false){const box=$("#aiMessages");const welcome=$(".welcome-card",box);if(welcome)welcome.remove();const row=document.createElement("div");row.className="message "+(role==="user"?"user":"assistant");const avatar=document.createElement("div");avatar.className="message-avatar";avatar.textContent=role==="user"?"You":"?";const bubble=document.createElement("div");bubble.className="message-bubble"+(error?" error":"");bubble.textContent=text;row.append(avatar,bubble);box.append(row);box.scrollTop=box.scrollHeight;return bubble}
+async function sendAI(text){text=text.trim();if(!text)return;$("#aiInput").value="";addMessage("user",text);aiHistory.push({role:"user",content:text});const pending=addMessage("assistant","Thinking…");$("#aiStatus").textContent="Unkown AI is responding…";try{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiHistory.slice(-12)})});const data=await response.json();if(!response.ok)throw new Error(data.error||"AI request failed.");const answer=data.reply||"I couldn't generate a response.";pending.textContent=answer;aiHistory.push({role:"assistant",content:answer});aiHistory=aiHistory.slice(-20);sessionStorage.setItem("unkownAIHistory",JSON.stringify(aiHistory));$("#aiStatus").textContent="AI can make mistakes. Don't share passwords or private information."}catch(err){pending.textContent=err.message.includes("Failed to fetch")?"I couldn't reach the AI server. Make sure the Unkown server is running and its AI key is configured.":err.message;pending.classList.add("error");$("#aiStatus").textContent="AI connection issue — check Settings.";}}
+$("#aiForm").addEventListener("submit",e=>{e.preventDefault();sendAI($("#aiInput").value)});$("#aiInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#aiForm").requestSubmit()}});$("#aiMessages").addEventListener("click",e=>{const p=e.target.closest("[data-prompt]");if(p)sendAI(p.dataset.prompt)});$("#clearChat").addEventListener("click",()=>{aiHistory=[];sessionStorage.removeItem("unkownAIHistory");$("#aiMessages").innerHTML='<div class="welcome-card"><div class="welcome-mark">?</div><h2>What can I help with?</h2><p>Ask a question or choose a prompt to get started.</p><div class="prompt-row"><button class="prompt" data-prompt="Give me some fun game recommendations.">Recommend games</button><button class="prompt" data-prompt="Help me plan a productive afternoon.">Plan my day</button><button class="prompt" data-prompt="Explain how web browsers work in simple terms.">Explain something</button></div></div>'});
+async function checkAI(){try{const r=await fetch("/api/health");const d=await r.json();$("#aiConnection").textContent=d.configured?"Connected — secure AI backend is ready.":"Backend is running, but OPENAI_API_KEY is not configured.";$("#aiStatus").textContent=d.configured?"AI is ready.":"AI needs a server API key before it can respond."}catch{$("#aiConnection").textContent="Could not reach the AI backend.";}}$("#checkAI").addEventListener("click",checkAI);checkAI();
+let notes=JSON.parse(localStorage.getItem("unkownLocalChat")||"[]");function renderNotes(){$("#localMessages").innerHTML="";notes.forEach(n=>{const d=document.createElement("div");d.className="local-note";d.textContent=n;$("#localMessages").append(d)})}renderNotes();$("#localChatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#localChatInput").value.trim();if(!v)return;notes.push(v);notes=notes.slice(-80);localStorage.setItem("unkownLocalChat",JSON.stringify(notes));$("#localChatInput").value="";renderNotes()});
+$("#displayName").value=localStorage.getItem("unkownDisplayName")||"";$("#displayName").addEventListener("change",e=>localStorage.setItem("unkownDisplayName",e.target.value));$("#reduceMotion").checked=localStorage.getItem("unkownReduceMotion")==="true";$("#reduceMotion").addEventListener("change",e=>{localStorage.setItem("unkownReduceMotion",e.target.checked);$("#stars").style.display=e.target.checked?"none":"block"});$("#newTabLinks").checked=localStorage.getItem("unkownNewTabLinks")!=="false";$("#newTabLinks").addEventListener("change",e=>localStorage.setItem("unkownNewTabLinks",e.target.checked));
+const canvas=$("#stars"),ctx=canvas.getContext("2d");let points=[],w=0,h=0,raf;function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);points=Array.from({length:Math.max(50,Math.floor(w*h/17000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,vx:(Math.random()-.5)*.08,vy:(Math.random()-.5)*.08}))}function draw(){ctx.clearRect(0,0,w,h);for(const p of points){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(157,204,178,.38)";ctx.fill()}for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){const a=points[i],b=points[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<125){ctx.strokeStyle="rgba(92,151,116,"+(1-d/125)*.13+")";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}if(!$("#reduceMotion").checked)raf=requestAnimationFrame(draw)}new ResizeObserver(resize).observe(canvas);resize();draw();
+const initial=location.hash.slice(1);navigate(pages.includes(initial)?initial:"home");
+})();
